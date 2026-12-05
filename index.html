@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Thiệp Giáng Sinh Diệu Kỳ 🎄</title>
+
+  <!-- Meta chia sẻ đẹp khi dán link vào Zalo / Messenger -->
+  <meta property="og:title" content="Bạn có một món quà Giáng Sinh bí mật! 🎁" />
+  <meta property="og:description" content="Chạm vào để mở thiệp chúc mừng Giáng Sinh dành riêng cho bạn." />
+  <meta property="og:image" content="https://cdn-icons-png.flaticon.com/512/3791/3791447.png" />
+
+  <!-- Cấu hình PWA cho iOS & Android -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Noel Card" />
+  <meta name="theme-color" content="#991b1b" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3791/3791447.png" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top, #b91c1c, #450a0a 85%);
+      --accent: #dc2626;
+      --border-gold: #fcd34d;
+    }
+
+    body.theme-pine {
+      --bg-gradient: radial-gradient(circle at top, #047857, #022c22 85%);
+      --accent: #059669;
+    }
+
+    body.theme-night {
+      --bg-gradient: radial-gradient(circle at top, #1d4ed8, #090d16 85%);
+      --accent: #2563eb;
+    }
+
+    body.theme-gold {
+      --bg-gradient: radial-gradient(circle at top, #92400e, #1c1917 85%);
+      --accent: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: 'Quicksand', sans-serif;
+      background: var(--bg-gradient);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(env(safe-area-inset-top, 16px) + 12px) 16px calc(env(safe-area-inset-bottom, 16px) + 16px);
+      overflow-x: hidden;
+      transition: background 0.4s ease;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.35rem;
+      text-align: center;
+      margin: 0 0 4px;
+      color: #fde68a;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.92;
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #fef3c7;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.95);
+      color: #111827;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      box-shadow: 0 0 0 3px rgba(253, 224, 71, 0.45);
+    }
+
+    textarea {
+      resize: none;
+      height: 98px;
+      line-height: 1.45;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .theme-btn {
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 9px 4px;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .theme-btn.active {
+      border-color: #fde047;
+      transform: scale(1.04);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .presets::-webkit-scrollbar { display: none; }
+
+    .preset-chip {
+      flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px 12px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(234, 88, 12, 0.45);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .share-box {
+      margin-top: 16px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(253, 224, 71, 0.35);
+      padding: 14px;
+      border-radius: 16px;
+      display: none;
+    }
+
+    .share-label {
+      font-size: 0.8rem;
+      color: #fde68a;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .share-url {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    /* Màn hình Nhận Thiệp */
+    #viewerMode {
+      display: none;
+      text-align: center;
+    }
+
+    .gift-stage {
+      padding: 40px 20px;
+      cursor: pointer;
+    }
+
+    .gift-emoji {
+      font-size: 5.8rem;
+      display: inline-block;
+      animation: bounceGift 1.4s infinite ease-in-out;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.45));
+    }
+
+    @keyframes bounceGift {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(-15px) rotate(-5deg); }
+      75% { transform: translateY(-8px) rotate(5deg); }
+    }
+
+    .tap-hint {
+      margin-top: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fde68a;
+      animation: pulseText 1.5s infinite;
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .card-opened {
+      display: none;
+      background: rgba(255, 255, 255, 0.96);
+      color: #1f2937;
+      border-radius: 26px;
+      padding: 28px 22px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+      border: 3px solid var(--border-gold);
+      animation: popCard 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes popCard {
+      0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .card-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2.2rem;
+      color: var(--accent);
+      margin: 4px 0 14px;
+    }
+
+    .recipient-line {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #111827;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .wish-body {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #374151;
+      text-align: left;
+      white-space: pre-line;
+      background: #fefce8;
+      border-left: 4px solid var(--accent);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sender-line {
+      text-align: right;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 1rem;
+    }
+
+    .viewer-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #111827;
+      color: #fde68a;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      z-index: 99;
+      opacity: 0;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="container">
+    <!-- MÀN HÌNH 1: TẠO THIỆP -->
+    <div id="creatorMode" class="glass-panel">
+      <h1>Merry Christmas</h1>
+      <div class="subtitle">Tạo thiệp Giáng Sinh & gửi link riêng qua Zalo / Messenger</div>
+
+      <div class="form-group">
+        <label>Tên người nhận *</label>
+        <input type="text" id="toInput" placeholder="VD: Em yêu, Minh Anh, Team IT..." maxlength="40" />
+      </div>
+
+      <div class="form-group">
+        <label>Tên của bạn (người gửi) *</label>
+        <input type="text" id="fromInput" placeholder="VD: Đức, Ông già Noel bí mật..." maxlength="40" />
+      </div>
+
+      <div class="form-group">
+        <label>Chọn mẫu màu thiệp</label>
+        <div class="theme-grid">
+          <button type="button" class="theme-btn active" data-theme="red" style="background:#991b1b;">🎅 Đỏ Noel</button>
+          <button type="button" class="theme-btn" data-theme="pine" style="background:#065f46;">🎄 Cây Thông</button>
+          <button type="button" class="theme-btn" data-theme="night" style="background:#1e3a8a;">❄️ Đêm Tuyết</button>
+          <button type="button" class="theme-btn" data-theme="gold" style="background:#92400e;">✨ Ánh Kim</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Lời chúc Giáng Sinh *</label>
+        <div class="presets">
+          <button type="button" class="preset-chip" data-preset="love">❤️ Người thương</button>
+          <button type="button" class="preset-chip" data-preset="friend">🎉 Bạn bè</button>
+          <button type="button" class="preset-chip" data-preset="work">💼 Đồng nghiệp</button>
+          <button type="button" class="preset-chip" data-preset="family">🏠 Gia đình</button>
+        </div>
+        <textarea id="msgInput" placeholder="Nhập lời chúc Giáng Sinh ấm áp của bạn..." maxlength="450"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="previewBtn">👀 Xem thử</button>
+        <button type="button" class="btn btn-primary" id="generateBtn">🎁 Tạo Link Gửi</button>
+      </div>
+
+      <div class="share-box" id="shareBox">
+        <div class="share-label">Link thiệp riêng đã sẵn sàng (gửi qua Zalo / Messenger):</div>
+        <input type="text" class="share-url" id="shareUrlInput" readonly />
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="btn btn-secondary" id="copyBtn">📋 Sao chép Link</button>
+          <button type="button" class="btn btn-primary" id="nativeShareBtn">📤 Chia sẻ ngay</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH 2: NGƯỜI NHẬN MỞ THIỆP -->
+    <div id="viewerMode">
+      <div class="glass-panel gift-stage" id="giftStage">
+        <div class="gift-emoji">🎁</div>
+        <h1 style="margin-top: 10px;">Bạn có quà Noel!</h1>
+        <div id="giftForPreview" style="font-weight:700; font-size:1.05rem; margin-top:6px;"></div>
+        <div class="tap-hint">👆 Chạm vào hộp quà để mở</div>
+      </div>
+
+      <div class="card-opened" id="cardOpened">
+        <div class="card-badge">🎄 MERRY CHRISTMAS 2026</div>
+        <div class="card-title">Giáng Sinh An Lành</div>
+        <div class="recipient-line" id="viewTo">Gửi bạn,</div>
+        <div class="wish-body" id="viewMsg"></div>
+        <div class="sender-line" id="viewFrom">— Từ người thương</div>
+      </div>
+
+      <div class="viewer-actions">
+        <button type="button" class="mini-btn" id="musicToggleBtn">🔊 Nhạc: Bật</button>
+        <button type="button" class="mini-btn" id="createOwnBtn">✨ Tạo thiệp của bạn</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Đã sao chép link thiệp!</div>
+
+  <script>
+    // 1. Đăng ký Service Worker PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // 2. Dữ liệu lời chúc mẫu
+    const PRESETS = {
+      love: "Giáng Sinh này không cần quà gì lớn, chỉ cần có bạn bên cạnh là đủ ấm áp rồi. Chúc bạn một mùa Noel thật bình yên, luôn rạng rỡ và hạnh phúc bên mình nhé! ❤️🎄",
+      friend: "Chúc bạn một mùa Giáng Sinh vui hết nấc, tiền đầy túi, tình đầy tim và mọi dự định trong năm mới đều thuận buồm xuôi gió nhé! 🎅🎁",
+      work: "Chúc bạn và gia đình một mùa Giáng Sinh an lành, ấm áp, tràn đầy năng lượng tích cực để bứt phá rực rỡ trong năm mới! ✨🎄",
+      family: "Chúc gia đình mình một mùa Giáng Sinh thật nhiều sức khỏe, bình an, tiếng cười luôn ngập tràn trong ngôi nhà thân yêu! 🏠❤️"
+    };
+
+    let selectedTheme = 'red';
+    let isPreviewing = false;
+
+    const toInput = document.getElementById('toInput');
+    const fromInput = document.getElementById('fromInput');
+    const msgInput = document.getElementById('msgInput');
+    const shareBox = document.getElementById('shareBox');
+    const shareUrlInput = document.getElementById('shareUrlInput');
+    const creatorMode = document.getElementById('creatorMode');
+    const viewerMode = document.getElementById('viewerMode');
+    const giftStage = document.getElementById('giftStage');
+    const cardOpened = document.getElementById('cardOpened');
+
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function applyTheme(theme) {
+      selectedTheme = theme || 'red';
+      document.body.className = selectedTheme === 'red' ? '' : `theme-${selectedTheme}`;
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.theme === selectedTheme);
+      });
+    }
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+    });
+
+    document.querySelectorAll('.preset-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        msgInput.value = PRESETS[chip.dataset.preset] || '';
+      });
+    });
+
+    // 3. Mã hóa & Giải mã UTF-8 Base64 URL-Safe (chống lỗi khi gửi qua Zalo/Messenger)
+    function encodePayload(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binStr = '';
+      bytes.forEach(b => binStr += String.fromCharCode(b));
+      return btoa(binStr).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodePayload(encoded) {
+      try {
+        let base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) base64 += '=';
+        const binStr = atob(base64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getFormData() {
+      const to = toInput.value.trim();
+      const from = fromInput.value.trim();
+      const msg = msgInput.value.trim();
+      if (!to || !from || !msg) {
+        showToast('⚠️ Bạn hãy nhập đủ Tên người nhận, Người gửi và Lời chúc nhé!');
+        return null;
+      }
+      return { t: selectedTheme, r: to, s: from, m: msg };
+    }
+
+    function buildShareUrl(data) {
+      const baseUrl = window.location.origin + window.location.pathname;
+      return `${baseUrl}?c=${encodePayload(data)}`;
+    }
+
+    // Tạo link
+    document.getElementById('generateBtn').addEventListener('click', () => {
+      const data = getFormData();
+      if (!data) return;
+      const url = buildShareUrl(data);
+      shareUrlInput.value = url;
+      shareBox.style.display = 'block';
+      showToast('🎉 Đã tạo link thiệp thành công!');
+    });
+
+    // Sao chép link
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const url = shareUrlInput.value;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('📋 Đã sao chép link! Dán vào Zalo/Messenger để gửi');
+      } catch (e) {
+        shareUrlInput.select();
+        document.execCommand('copy');
+        showToast('📋 Đã sao chép link!');
+      }
+    });
+
+    // Chia sẻ gốc trên iOS / Android
+    document.getElementById('nativeShareBtn').addEventListener('click', async () => {
+      const url = shareUrlInput.value;
+      const to = toInput.value.trim();
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `Thiệp Giáng Sinh gửi ${to} 🎄`,
+            text: `Mình gửi ${to} một món quà Giáng Sinh nhỏ nè, mở ra xem nhé! 🎁`,
+            url: url
+          });
+        } catch (e) {}
+      } else {
+        document.getElementById('copyBtn').click();
+      }
+    });
+
+    // Xem thử thiệp
+    document.getElementById('previewBtn').addEventListener('click', () => {
+      const data = getFormData();
+      if (!data) return;
+      isPreviewing = true;
+      openViewer(data);
+    });
+
+    // 4. Giao diện người nhận
+    function openViewer(data) {
+      applyTheme(data.t);
+      creatorMode.style.display = 'none';
+      viewerMode.style.display = 'block';
+      giftStage.style.display = 'block';
+      cardOpened.style.display = 'none';
+
+      document.getElementById('giftForPreview').textContent = `Dành riêng cho: ${data.r}`;
+      document.getElementById('viewTo').textContent = `Gửi ${data.r},`;
+      document.getElementById('viewMsg').textContent = data.m;
+      document.getElementById('viewFrom').textContent = `— ${data.s} 🎄`;
+      document.getElementById('createOwnBtn').textContent = isPreviewing ? '⬅️ Quay lại chỉnh sửa' : '✨ Tạo thiệp của bạn';
+    }
+
+    giftStage.addEventListener('click', () => {
+      giftStage.style.display = 'none';
+      cardOpened.style.display = 'block';
+      spawnConfetti();
+      startMusic();
+    });
+
+    document.getElementById('createOwnBtn').addEventListener('click', () => {
+      stopMusic();
+      if (isPreviewing) {
+        isPreviewing = false;
+        viewerMode.style.display = 'none';
+        creatorMode.style.display = 'block';
+      } else {
+        window.history.replaceState({}, '', window.location.pathname);
+        viewerMode.style.display = 'none';
+        creatorMode.style.display = 'block';
+      }
+    });
+
+    // 5. Nhạc hộp nhạc Jingle Bells bằng Web Audio API (chạy 100% offline trên iOS & Android)
+    let audioCtx = null;
+    let musicTimer = null;
+    let musicPlaying = false;
+
+    const MELODY = [
+      [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+      [659.25, 0.25], [659.25, 0.25], [659.25, 0.5],
+      [659.25, 0.25], [783.99, 0.25], [523.25, 0.35], [587.33, 0.15], [659.25, 0.8],
+      [698.46, 0.25], [698.46, 0.25], [698.46, 0.35], [698.46, 0.15],
+      [698.46, 0.25], [659.25, 0.25], [659.25, 0.25], [659.25, 0.25],
+      [659.25, 0.25], [587.33, 0.25], [587.33, 0.25], [659.25, 0.25], [587.33, 0.5], [783.99, 0.5]
+    ];
+
+    function playNote(freq, dur) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+
+    function startMusic() {
+      if (musicPlaying) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      musicPlaying = true;
+      document.getElementById('musicToggleBtn').textContent = '🔊 Nhạc: Bật';
+
+      let idx = 0;
+      function nextNote() {
+        if (!musicPlaying) return;
+        const [freq, dur] = MELODY[idx];
+        playNote(freq, dur * 1.1);
+        idx = (idx + 1) % MELODY.length;
+        musicTimer = setTimeout(nextNote, dur * 1000);
+      }
+      nextNote();
+    }
+
+    function stopMusic() {
+      musicPlaying = false;
+      clearTimeout(musicTimer);
+      document.getElementById('musicToggleBtn').textContent = '🔇 Nhạc: Tắt';
+    }
+
+    document.getElementById('musicToggleBtn').addEventListener('click', () => {
+      if (musicPlaying) stopMusic();
+      else startMusic();
+    });
+
+    // 6. Hiệu ứng Tuyết rơi & Pháo giấy Canvas 60fps
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const snowflakes = Array.from({ length: 65 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 3 + 1.2,
+      s: Math.random() * 1.2 + 0.5,
+      d: Math.random() * 1 - 0.5
+    }));
+
+    let confetti = [];
+    function spawnConfetti() {
+      const colors = ['#fde047', '#f87171', '#34d399', '#60a5fa', '#ffffff'];
+      confetti = Array.from({ length: 70 }, () => ({
+        x: W / 2,
+        y: H / 2,
+        vx: (Math.random() - 0.5) * 12,
+        vy: (Math.random() - 0.7) * 12,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 100
+      }));
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      ctx.beginPath();
+      for (const f of snowflakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.s;
+        f.x += f.d;
+        if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+        if (f.x > W) f.x = 0;
+        if (f.x < 0) f.x = W;
+      }
+      ctx.fill();
+
+      confetti.forEach((c, i) => {
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.25;
+        c.life--;
+        ctx.fillStyle = c.color;
+        ctx.fillRect(c.x, c.y, c.size, c.size);
+        if (c.life <= 0) confetti.splice(i, 1);
+      });
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // 7. Kiểm tra xem người dùng đang mở link nhận thiệp (?c=...) hay tạo thiệp
+    const params = new URLSearchParams(window.location.search);
+    const cardCode = params.get('c');
+    if (cardCode) {
+      const decoded = decodePayload(cardCode);
+      if (decoded && decoded.r && decoded.s && decoded.m) {
+        openViewer(decoded);
+      }
+    }
+  </script>
+</body>
+</html>
