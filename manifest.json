@@ -1,0 +1,17 @@
+{
+  "name": "Thiệp Giáng Sinh Diệu Kỳ",
+  "short_name": "Noel Card",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#450a0a",
+  "theme_color": "#991b1b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3791/3791447.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
